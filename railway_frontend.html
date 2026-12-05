@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Railway Reservation System</title>
+  <style>
+    :root {
+      --primary: #1a3c5e;
+      --accent:  #e63946;
+      --light:   #f1f5f9;
+      --white:   #ffffff;
+      --text:    #1e293b;
+      --muted:   #64748b;
+      --border:  #cbd5e1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --radius:  10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--light); color: var(--text); }
+
+    /* HEADER */
+    header {
+      background: var(--primary);
+      color: var(--white);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    header .logo { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 700; }
+    header .logo span { font-size: 1.8rem; }
+    header nav a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      margin-left: 24px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: color .2s;
+    }
+    header nav a:hover, header nav a.active { color: #fff; border-bottom: 2px solid var(--accent); }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 60%, #2563eb);
+      color: var(--white);
+      text-align: center;
+      padding: 56px 24px 48px;
+    }
+    .hero h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 10px; }
+    .hero p  { font-size: 1.05rem; opacity: .85; margin-bottom: 32px; }
+
+    /* SEARCH BAR */
+    .search-bar {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      max-width: 900px;
+      margin: 0 auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .search-bar .field { display: flex; flex-direction: column; flex: 1; min-width: 150px; }
+    .search-bar label { font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
+    .search-bar input, .search-bar select {
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+    }
+    .search-bar input:focus, .search-bar select:focus { border-color: var(--primary); }
+    .btn-search {
+      background: var(--accent);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      padding: 10px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+      white-space: nowrap;
+    }
+    .btn-search:hover { background: #c1121f; }
+    .btn-search:active { transform: scale(0.98); }
+
+    /* MAIN */
+    main { max-width: 1100px; margin: 36px auto; padding: 0 20px 60px; }
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 18px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    /* TRAIN CARDS */
+    .train-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+      border-left: 4px solid var(--primary);
+      transition: box-shadow .2s;
+    }
+    .train-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .train-info { flex: 2; min-width: 200px; }
+    .train-info .name { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+    .train-info .number { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .route { flex: 3; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .station-block { text-align: center; }
+    .station-block .time { font-size: 1.2rem; font-weight: 700; }
+    .station-block .city { font-size: 0.78rem; color: var(--muted); }
+    .route-line { flex: 1; height: 2px; background: var(--border); position: relative; min-width: 40px; }
+    .route-line::before {
+      content: '🚆';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1rem;
+    }
+    .seats-info { text-align: center; }
+    .seats-info .seats { font-size: 1.5rem; font-weight: 800; color: var(--success); }
+    .seats-info .label { font-size: 0.75rem; color: var(--muted); }
+    .seats-info .seats.low { color: var(--warning); }
+    .fare-info { text-align: right; }
+    .fare-info .fare { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .fare-info .per  { font-size: 0.78rem; color: var(--muted); }
+    .btn-book {
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-book:hover { background: #2563eb; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 0; margin-bottom: 24px; border-bottom: 2px solid var(--border); }
+    .tab {
+      padding: 12px 24px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color .2s;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* BOOKING FORM */
+    .booking-form {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+    .form-group input, .form-group select {
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+    .form-actions { margin-top: 24px; display: flex; gap: 12px; }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 32px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-primary:hover { background: #c1121f; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      border-radius: 6px;
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* PNR STATUS */
+    .pnr-section {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+    }
+    .pnr-input-row { display: flex; gap: 12px; align-items: flex-end; max-width: 500px; }
+    .pnr-result {
+      margin-top: 24px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .pnr-header {
+      background: var(--primary);
+      color: white;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pnr-header .pnr-num { font-size: 1.2rem; font-weight: 700; }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge.confirmed  { background: #dcfce7; color: var(--success); }
+    .badge.cancelled  { background: #fee2e2; color: var(--accent); }
+    .badge.waitlisted { background: #fef3c7; color: var(--warning); }
+    .pnr-body { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .pnr-field .key  { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .pnr-field .val  { font-size: 0.97rem; font-weight: 600; margin-top: 2px; }
+
+    /* TABLE */
+    .table-wrap { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 8px rgba(0,0,0,0.08); }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--primary); color: white; }
+    thead th { padding: 13px 16px; text-align: left; font-size: 0.82rem; text-transform: uppercase; font-weight: 600; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--light); }
+    tbody td { padding: 13px 16px; font-size: 0.9rem; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 14px;
+      padding: 32px;
+      max-width: 520px;
+      width: 90%;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal h2 { color: var(--primary); margin-bottom: 6px; }
+    .modal .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .modal .close-btn {
+      position: absolute; top: 16px; right: 16px;
+      background: none; border: none; font-size: 1.4rem;
+      cursor: pointer; color: var(--muted);
+    }
+    .success-tick { font-size: 3rem; text-align: center; margin-bottom: 12px; }
+    .ticket-summary {
+      background: var(--light);
+      border-radius: 8px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+    .ticket-summary .row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; }
+    .ticket-summary .row .k { color: var(--muted); }
+    .ticket-summary .row .v { font-weight: 600; }
+    .ticket-summary .total { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; }
+    .ticket-summary .total .v { color: var(--accent); font-size: 1.15rem; }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      .hero h1 { font-size: 1.7rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: span 1; }
+      .pnr-body { grid-template-columns: 1fr; }
+      .train-card { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <span>🚆</span> IndiaRail Express
+  </div>
+  <nav>
+    <a class="active" onclick="showSection('trains')">Search Trains</a>
+    <a onclick="showSection('book')">Book Ticket</a>
+    <a onclick="showSection('pnr')">PNR Status</a>
+    <a onclick="showSection('schedule')">Schedule</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>🇮🇳 Book Train Tickets Instantly</h1>
+  <p>Search trains, check availability, and reserve your seat — all in one place.</p>
+  <div class="search-bar">
+    <div class="field">
+      <label>From</label>
+      <input type="text" id="fromCity" placeholder="New Delhi" value="New Delhi" />
+    </div>
+    <div class="field">
+      <label>To</label>
+      <input type="text" id="toCity" placeholder="Mumbai" value="Mumbai" />
+    </div>
+    <div class="field">
+      <label>Journey Date</label>
+      <input type="date" id="journeyDate" />
+    </div>
+    <div class="field">
+      <label>Class</label>
+      <select id="classFilter">
+        <option value="">All Classes</option>
+        <option>Sleeper</option>
+        <option>AC-3</option>
+        <option>AC-2</option>
+        <option>AC-1</option>
+        <option>General</option>
+      </select>
+    </div>
+    <button class="btn-search" onclick="searchTrains()">🔍 Search</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- TRAIN RESULTS -->
+  <div id="section-trains">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+      <div class="section-title" style="margin-bottom:0;border:none;padding:0">Available Trains</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:0.72rem">
+        <span style="background:#1a3c5e;color:#fff;padding:3px 10px;border-radius:20px;font-weight:700">Rajdhani</span>
+        <span style="background:#7c3aed;color:#fff;padding:3px 10px;border-radius:20px;font-weight:700">Shatabdi</span>
+        <span style="background:#0891b2;color:#fff;padding:3px 10px;border-radius:20px;font-weight:700">Duronto</span>
+        <span style="background:#e63946;color:#fff;padding:3px 10px;border-radius:20px;font-weight:700">Vande Bharat</span>
+        <span style="background:#16a34a;color:#fff;padding:3px 10px;border-radius:20px;font-weight:700">Express</span>
+        <span style="background:#d97706;color:#fff;padding:3px 10px;border-radius:20px;font-weight:700">Superfast</span>
+        <span style="background:#64748b;color:#fff;padding:3px 10px;border-radius:20px;font-weight:700">Mail</span>
+      </div>
+    </div>
+    <div id="trainList"></div>
+  </div>
+
+  <!-- BOOKING FORM -->
+  <div id="section-book" style="display:none">
+    <div class="section-title">Book a Ticket</div>
+    <div class="booking-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="bName" placeholder="e.g. Arjun Sharma" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="bEmail" placeholder="e.g. arjun@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="bPhone" placeholder="10-digit mobile number" />
+        </div>
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" id="bDob" />
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="bGender">
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Select Train</label>
+          <select id="bTrain">
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Journey Date</label>
+          <input type="date" id="bDate" />
+        </div>
+        <div class="form-group">
+          <label>Class</label>
+          <select id="bClass">
+            <option>Sleeper</option>
+            <option>AC-3</option>
+            <option>AC-2</option>
+            <option>AC-1</option>
+            <option>General</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="bPayment">
+            <option>UPI</option>
+            <option>Card</option>
+            <option>NetBanking</option>
+            <option>Cash</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Address</label>
+          <input type="text" id="bAddress" placeholder="Full residential address" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="bookTicket()">✅ Confirm Booking</button>
+        <button class="btn-secondary" onclick="resetForm()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PNR STATUS -->
+  <div id="section-pnr" style="display:none">
+    <div class="section-title">PNR Status Check</div>
+    <div class="pnr-section">
+      <div class="pnr-input-row">
+        <div class="form-group" style="flex:1">
+          <label>Enter PNR Number</label>
+          <input type="text" id="pnrInput" placeholder="e.g. RRS100000001" style="border:1.5px solid var(--border);border-radius:6px;padding:10px 12px;font-size:0.95rem;" />
+        </div>
+        <button class="btn-primary" onclick="checkPNR()">Check Status</button>
+      </div>
+      <div id="pnrResult" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE TABLE -->
+  <div id="section-schedule" style="display:none">
+    <div class="section-title">Train Schedule</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Train No.</th><th>Train Name</th><th>From</th><th>To</th>
+            <th>Departs</th><th>Arrives</th><th>Duration</th><th>Distance</th><th>Seats</th><th>Runs On</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- BOOKING SUCCESS MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <div class="success-tick">🎉</div>
+    <h2>Booking Confirmed!</h2>
+    <p class="subtitle">Your ticket has been reserved successfully.</p>
+    <div class="ticket-summary" id="ticketSummary"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────
+// type: Rajdhani=RAJ, Shatabdi=SHT, Duronto=DUR, Express=EXP, Superfast=SF, Mail=MAIL, Intercity=IC, Vande Bharat=VB
+const TRAINS = [
+  // ── NEW DELHI routes ─────────────────────────────────────
+  { id:1,  number:'12951', name:'Mumbai Rajdhani Express',       from:'New Delhi',  to:'Mumbai',       dep:'16:55', arr:'08:15', seats:120, fare:1.25, type:'RAJ',  dist:1384, days:'Daily' },
+  { id:2,  number:'12953', name:'August Kranti Rajdhani',        from:'New Delhi',  to:'Mumbai',       dep:'17:25', arr:'10:55', seats:95,  fare:1.22, type:'RAJ',  dist:1384, days:'Daily' },
+  { id:3,  number:'12621', name:'Tamil Nadu Express',            from:'New Delhi',  to:'Chennai',      dep:'22:30', arr:'07:20', seats:85,  fare:1.10, type:'EXP',  dist:2186, days:'Daily' },
+  { id:4,  number:'12269', name:'Chennai Duronto Express',       from:'New Delhi',  to:'Chennai',      dep:'22:30', arr:'18:45', seats:110, fare:1.18, type:'DUR',  dist:2186, days:'Mon,Thu' },
+  { id:5,  number:'12301', name:'Howrah Rajdhani Express',       from:'New Delhi',  to:'Kolkata',      dep:'17:00', arr:'09:55', seats:200, fare:1.30, type:'RAJ',  dist:1451, days:'Daily' },
+  { id:6,  number:'12303', name:'Poorva Express',                from:'New Delhi',  to:'Kolkata',      dep:'08:00', arr:'06:30', seats:310, fare:0.98, type:'EXP',  dist:1531, days:'Daily' },
+  { id:7,  number:'12657', name:'Bengaluru Express',             from:'New Delhi',  to:'Bengaluru',    dep:'21:40', arr:'06:00', seats:60,  fare:1.15, type:'EXP',  dist:2444, days:'Daily' },
+  { id:8,  number:'22691', name:'Rajdhani Express (BNC)',        from:'New Delhi',  to:'Bengaluru',    dep:'20:00', arr:'05:30', seats:88,  fare:1.28, type:'RAJ',  dist:2444, days:'Daily' },
+  { id:9,  number:'12015', name:'Ajmer Shatabdi Express',        from:'New Delhi',  to:'Ajmer',        dep:'06:05', arr:'12:50', seats:250, fare:0.88, type:'SHT',  dist:441,  days:'Daily' },
+  { id:10, number:'12017', name:'Ajmer Shatabdi (Afternoon)',    from:'New Delhi',  to:'Ajmer',        dep:'15:50', arr:'22:35', seats:220, fare:0.88, type:'SHT',  dist:441,  days:'Daily' },
+  { id:11, number:'12919', name:'Malwa Express',                 from:'New Delhi',  to:'Indore',       dep:'22:10', arr:'14:30', seats:290, fare:0.92, type:'EXP',  dist:900,  days:'Daily' },
+  { id:12, number:'12137', name:'Punjab Mail',                   from:'New Delhi',  to:'Mumbai',       dep:'19:35', arr:'17:10', seats:340, fare:0.90, type:'MAIL', dist:1384, days:'Daily' },
+  { id:13, number:'11057', name:'Amritsar Express',              from:'New Delhi',  to:'Amritsar',     dep:'19:10', arr:'04:15', seats:380, fare:0.85, type:'EXP',  dist:449,  days:'Daily' },
+  { id:14, number:'12029', name:'Swarna Shatabdi',               from:'New Delhi',  to:'Amritsar',     dep:'07:20', arr:'13:15', seats:230, fare:0.92, type:'SHT',  dist:449,  days:'Daily' },
+  { id:15, number:'12005', name:'Kalka Shatabdi',                from:'New Delhi',  to:'Kalka',        dep:'07:40', arr:'11:42', seats:240, fare:0.90, type:'SHT',  dist:293,  days:'Daily' },
+  { id:16, number:'12559', name:'Shiv Ganga Express',            from:'New Delhi',  to:'Varanasi',     dep:'18:40', arr:'06:05', seats:360, fare:0.95, type:'EXP',  dist:791,  days:'Daily' },
+  { id:17, number:'14257', name:'Kashi Vishwanath Express',      from:'New Delhi',  to:'Varanasi',     dep:'15:25', arr:'06:35', seats:420, fare:0.82, type:'EXP',  dist:791,  days:'Daily' },
+  { id:18, number:'12031', name:'Amritsar Shatabdi',             from:'New Delhi',  to:'Amritsar',     dep:'16:30', arr:'22:20', seats:215, fare:0.92, type:'SHT',  dist:449,  days:'Daily' },
+  { id:19, number:'22439', name:'Vande Bharat Express (Varanasi)',from:'New Delhi', to:'Varanasi',     dep:'06:00', arr:'14:00', seats:180, fare:1.45, type:'VB',   dist:791,  days:'Daily' },
+  { id:20, number:'22451', name:'Vande Bharat (Ambala)',         from:'New Delhi',  to:'Ambala',       dep:'05:50', arr:'08:40', seats:175, fare:1.40, type:'VB',   dist:199,  days:'Daily' },
+
+  // ── MUMBAI routes ────────────────────────────────────────
+  { id:21, number:'11061', name:'LTT Pawan Express',             from:'Mumbai',     to:'Kolkata',      dep:'05:40', arr:'10:15', seats:320, fare:0.95, type:'EXP',  dist:2081, days:'Daily' },
+  { id:22, number:'12859', name:'Gitanjali Express',             from:'Mumbai',     to:'Kolkata',      dep:'06:05', arr:'12:40', seats:290, fare:0.97, type:'EXP',  dist:1958, days:'Daily' },
+  { id:23, number:'16331', name:'Mumbai–Trivandrum Express',     from:'Mumbai',     to:'Trivandrum',   dep:'11:35', arr:'16:00', seats:310, fare:0.90, type:'EXP',  dist:1537, days:'Daily' },
+  { id:24, number:'11301', name:'Udyan Express',                 from:'Mumbai',     to:'Bengaluru',    dep:'08:05', arr:'05:10', seats:350, fare:0.88, type:'EXP',  dist:1143, days:'Daily' },
+  { id:25, number:'12123', name:'Deccan Queen',                  from:'Mumbai',     to:'Pune',         dep:'07:15', arr:'10:25', seats:480, fare:0.72, type:'EXP',  dist:192,  days:'Daily' },
+  { id:26, number:'12127', name:'Intercity Express (Pune)',      from:'Mumbai',     to:'Pune',         dep:'14:35', arr:'17:40', seats:440, fare:0.70, type:'IC',   dist:192,  days:'Daily' },
+  { id:27, number:'22109', name:'Hussain Sagar SF Express',      from:'Mumbai',     to:'Hyderabad',    dep:'21:45', arr:'10:30', seats:270, fare:0.99, type:'SF',   dist:711,  days:'Daily' },
+  { id:28, number:'12141', name:'Patna Express',                 from:'Mumbai',     to:'Patna',        dep:'17:55', arr:'01:20', seats:300, fare:0.93, type:'EXP',  dist:2071, days:'Daily' },
+  { id:29, number:'16613', name:'Rajkot Express',                from:'Mumbai',     to:'Rajkot',       dep:'23:05', arr:'11:45', seats:260, fare:0.87, type:'EXP',  dist:736,  days:'Daily' },
+  { id:30, number:'22955', name:'Kutch Express',                 from:'Mumbai',     to:'Bhuj',         dep:'22:45', arr:'13:50', seats:240, fare:0.88, type:'SF',   dist:840,  days:'Daily' },
+
+  // ── CHENNAI routes ───────────────────────────────────────
+  { id:31, number:'12163', name:'Chennai Egmore–Dadar Express',  from:'Chennai',    to:'Mumbai',       dep:'20:15', arr:'18:40', seats:280, fare:0.96, type:'EXP',  dist:1279, days:'Daily' },
+  { id:32, number:'12639', name:'Brindavan Express',             from:'Chennai',    to:'Bengaluru',    dep:'07:45', arr:'12:30', seats:390, fare:0.75, type:'EXP',  dist:362,  days:'Daily' },
+  { id:33, number:'12041', name:'Chennai–Coimbatore Shatabdi',   from:'Chennai',    to:'Coimbatore',   dep:'06:10', arr:'11:00', seats:260, fare:0.85, type:'SHT',  dist:497,  days:'Daily' },
+  { id:34, number:'12693', name:'Pearl City Express',            from:'Chennai',    to:'Tuticorin',    dep:'19:00', arr:'07:30', seats:310, fare:0.89, type:'EXP',  dist:690,  days:'Daily' },
+  { id:35, number:'12661', name:'Pothigai Express',              from:'Chennai',    to:'Tirunelveli',  dep:'20:30', arr:'09:15', seats:290, fare:0.88, type:'EXP',  dist:675,  days:'Daily' },
+  { id:36, number:'12083', name:'Jan Shatabdi (Coimbatore)',     from:'Chennai',    to:'Coimbatore',   dep:'14:35', arr:'19:45', seats:350, fare:0.82, type:'SHT',  dist:497,  days:'Daily' },
+  { id:37, number:'20633', name:'Vande Bharat (Chennai–Coimbatore)',from:'Chennai', to:'Coimbatore',   dep:'05:55', arr:'10:45', seats:180, fare:1.42, type:'VB',   dist:497,  days:'Daily' },
+
+  // ── KOLKATA routes ───────────────────────────────────────
+  { id:38, number:'12311', name:'Kalka Mail',                    from:'Kolkata',    to:'New Delhi',    dep:'19:35', arr:'10:00', seats:400, fare:0.91, type:'MAIL', dist:1451, days:'Daily' },
+  { id:39, number:'13005', name:'Amritsar Mail',                 from:'Kolkata',    to:'Amritsar',     dep:'17:55', arr:'05:30', seats:430, fare:0.86, type:'MAIL', dist:1968, days:'Daily' },
+  { id:40, number:'12245', name:'Duronto Express (Kolkata–Mumbai)',from:'Kolkata',  to:'Mumbai',       dep:'08:50', arr:'04:45', seats:190, fare:1.15, type:'DUR',  dist:2081, days:'Mon,Fri' },
+  { id:41, number:'12321', name:'Mumbai Mail',                   from:'Kolkata',    to:'Mumbai',       dep:'12:45', arr:'10:40', seats:350, fare:0.90, type:'MAIL', dist:1968, days:'Daily' },
+  { id:42, number:'12343', name:'Darjeeling Mail',               from:'Kolkata',    to:'New Jalpaiguri',dep:'22:05',arr:'08:00', seats:360, fare:0.83, type:'MAIL', dist:571,  days:'Daily' },
+
+  // ── BENGALURU routes ─────────────────────────────────────
+  { id:43, number:'12028', name:'Shatabdi Express (Mysuru)',     from:'Bengaluru',  to:'Mysuru',       dep:'11:00', arr:'13:00', seats:380, fare:0.78, type:'SHT',  dist:139,  days:'Daily' },
+  { id:44, number:'12649', name:'Karnataka Sampark Kranti',      from:'Bengaluru',  to:'New Delhi',    dep:'20:15', arr:'08:10', seats:155, fare:1.20, type:'SF',   dist:2444, days:'Daily' },
+  { id:45, number:'22691', name:'Rajdhani Express (Delhi)',      from:'Bengaluru',  to:'New Delhi',    dep:'20:00', arr:'05:30', seats:88,  fare:1.28, type:'RAJ',  dist:2444, days:'Daily' },
+  { id:46, number:'16526', name:'Kanyakumari Express',           from:'Bengaluru',  to:'Kanyakumari',  dep:'22:00', arr:'16:30', seats:295, fare:0.87, type:'EXP',  dist:699,  days:'Daily' },
+  { id:47, number:'20663', name:'Vande Bharat (Bengaluru–Chennai)',from:'Bengaluru',to:'Chennai',      dep:'05:50', arr:'10:30', seats:175, fare:1.42, type:'VB',   dist:362,  days:'Daily' },
+
+  // ── HYDERABAD routes ─────────────────────────────────────
+  { id:48, number:'12703', name:'Falaknuma Express',             from:'Hyderabad',  to:'Mumbai',       dep:'17:30', arr:'08:25', seats:280, fare:0.97, type:'EXP',  dist:711,  days:'Daily' },
+  { id:49, number:'12591', name:'Gorakhpur Express',             from:'Hyderabad',  to:'Gorakhpur',    dep:'12:30', arr:'18:20', seats:310, fare:0.91, type:'EXP',  dist:1696, days:'Daily' },
+  { id:50, number:'17001', name:'Hyderabad–Secunderabad Express',from:'Hyderabad',  to:'Chennai',      dep:'06:25', arr:'14:45', seats:340, fare:0.86, type:'EXP',  dist:793,  days:'Daily' },
+  { id:51, number:'22693', name:'Rajdhani Express (Hyderabad)',  from:'Hyderabad',  to:'New Delhi',    dep:'15:55', arr:'10:50', seats:100, fare:1.26, type:'RAJ',  dist:1569, days:'Daily' },
+
+  // ── MISC / PAN-INDIA ─────────────────────────────────────
+  { id:52, number:'12201', name:'Mumbai–Kochuveli Garib Rath',   from:'Mumbai',     to:'Trivandrum',   dep:'11:35', arr:'18:05', seats:500, fare:0.78, type:'EXP',  dist:1537, days:'Tue,Sat' },
+  { id:53, number:'12977', name:'Ala Hazrat Express',            from:'Ajmer',      to:'Kolkata',      dep:'14:15', arr:'18:30', seats:370, fare:0.86, type:'EXP',  dist:1834, days:'Daily' },
+  { id:54, number:'22439', name:'Vande Bharat (Varanasi–Delhi)', from:'Varanasi',   to:'New Delhi',    dep:'08:00', arr:'14:00', seats:180, fare:1.45, type:'VB',   dist:791,  days:'Daily' },
+  { id:55, number:'12315', name:'Ananya Express',                from:'Kolkata',    to:'New Delhi',    dep:'14:05', arr:'14:15', seats:320, fare:0.88, type:'EXP',  dist:1451, days:'Daily' },
+  { id:56, number:'12401', name:'Nanda Devi Express',            from:'New Delhi',  to:'Dehradun',     dep:'23:00', arr:'05:10', seats:290, fare:0.84, type:'EXP',  dist:297,  days:'Daily' },
+  { id:57, number:'14309', name:'Ujjaini Express',               from:'New Delhi',  to:'Indore',       dep:'19:45', arr:'09:30', seats:350, fare:0.82, type:'EXP',  dist:900,  days:'Daily' },
+  { id:58, number:'12957', name:'Swarna Jayanti Rajdhani',       from:'New Delhi',  to:'Ahmedabad',    dep:'19:40', arr:'06:20', seats:110, fare:1.24, type:'RAJ',  dist:945,  days:'Daily' },
+  { id:59, number:'12909', name:'Mumbai–Bandra Garib Rath',      from:'New Delhi',  to:'Mumbai',       dep:'15:35', arr:'07:20', seats:500, fare:0.80, type:'EXP',  dist:1384, days:'Daily' },
+  { id:60, number:'20901', name:'Vande Bharat (Mumbai–Solapur)', from:'Mumbai',     to:'Solapur',      dep:'05:55', arr:'12:25', seats:170, fare:1.40, type:'VB',   dist:480,  days:'Daily' },
+];
+
+const TYPE_LABELS = { RAJ:'Rajdhani', SHT:'Shatabdi', DUR:'Duronto', EXP:'Express', SF:'Superfast', MAIL:'Mail', IC:'Intercity', VB:'Vande Bharat' };
+const TYPE_COLORS = { RAJ:'#1a3c5e', SHT:'#7c3aed', DUR:'#0891b2', EXP:'#16a34a', SF:'#d97706', MAIL:'#64748b', IC:'#059669', VB:'#e63946' };
+
+const FARES = { Sleeper:990, 'AC-3':1430, 'AC-2':1875, 'AC-1':2500, General:380 };
+
+const SAMPLE_PNRS = {
+  'RRS100000001': { name:'Arjun Sharma',  train:'Mumbai Rajdhani Express',   from:'New Delhi', to:'Mumbai',    date:'2025-03-20', seat:'A1-32', cls:'AC-2',    fare:1875, status:'Confirmed',  payment:'UPI'  },
+  'RRS100000002': { name:'Priya Patel',   train:'Tamil Nadu Express',         from:'New Delhi', to:'Chennai',   date:'2025-03-21', seat:'S4-15', cls:'Sleeper',  fare:990,  status:'Confirmed',  payment:'Card' },
+  'RRS100000003': { name:'Rahul Verma',   train:'Howrah Rajdhani Express',    from:'New Delhi', to:'Kolkata',   date:'2025-03-22', seat:'B2-08', cls:'AC-3',     fare:1430, status:'Confirmed',  payment:'NetBanking' },
+  'RRS100000004': { name:'Sneha Reddy',   train:'Vande Bharat (Varanasi)',    from:'New Delhi', to:'Varanasi',  date:'2025-03-25', seat:'EC-12', cls:'AC-1',     fare:2500, status:'Confirmed',  payment:'UPI'  },
+  'RRS100000005': { name:'Amit Kumar',    train:'Deccan Queen',               from:'Mumbai',    to:'Pune',      date:'2025-03-23', seat:'CC-08', cls:'General',  fare:380,  status:'Confirmed',  payment:'Cash' },
+  'RRS100000007': { name:'Vikram Singh',  train:'Tamil Nadu Express',         from:'New Delhi', to:'Chennai',   date:'2025-03-21', seat:'S2-30', cls:'Sleeper',  fare:990,  status:'Cancelled',  payment:'UPI'  },
+  'RRS100000008': { name:'Divya Nair',    train:'Bengaluru Express',          from:'New Delhi', to:'Bengaluru', date:'2025-03-24', seat:'B3-22', cls:'AC-3',     fare:1430, status:'Waitlisted', payment:'Card' },
+};
+
+// ─── UTILS ───────────────────────────────────────────────────
+function genPNR() { return 'RRS' + (100000009 + Math.floor(Math.random()*900000)).toString().slice(0,9); }
+function today()  { return new Date().toISOString().split('T')[0]; }
+
+document.getElementById('journeyDate').value = today();
+document.getElementById('bDate').value       = today();
+
+// Populate train dropdown dynamically
+function populateTrainDropdown() {
+  const sel = document.getElementById('bTrain');
+  sel.innerHTML = TRAINS.map(t => `<option value="${t.id}">${t.number} – ${t.name} (${t.from} → ${t.to})</option>`).join('');
+}
+populateTrainDropdown();
+
+// ─── NAVIGATION ──────────────────────────────────────────────
+function showSection(name) {
+  ['trains','book','pnr','schedule'].forEach(s => {
+    document.getElementById('section-'+s).style.display = (s===name) ? 'block' : 'none';
+  });
+  document.querySelectorAll('header nav a').forEach((a,i) => {
+    a.classList.toggle('active', ['trains','book','pnr','schedule'][i]===name);
+  });
+  if (name === 'schedule') renderSchedule();
+  if (name === 'trains')   renderTrains(TRAINS);
+}
+
+// ─── SEARCH TRAINS ───────────────────────────────────────────
+function searchTrains() {
+  const from = document.getElementById('fromCity').value.trim().toLowerCase();
+  const to   = document.getElementById('toCity').value.trim().toLowerCase();
+  const cls  = document.getElementById('classFilter').value;
+  let filtered = TRAINS.filter(t =>
+    t.from.toLowerCase().includes(from) &&
+    t.to.toLowerCase().includes(to)
+  );
+  showSection('trains');
+  renderTrains(filtered);
+}
+
+function calcDuration(dep, arr) {
+  const [dh,dm] = dep.split(':').map(Number);
+  const [ah,am] = arr.split(':').map(Number);
+  let mins = (ah*60+am) - (dh*60+dm);
+  if (mins < 0) mins += 24*60;
+  const h = Math.floor(mins/60), m = mins%60;
+  return h + 'h ' + String(m).padStart(2,'0') + 'm';
+}
+
+function renderTrains(list) {
+  const el = document.getElementById('trainList');
+  if (!list.length) { el.innerHTML = '<p style="color:var(--muted);padding:24px;text-align:center;font-size:1.05rem;">😞 No trains found for this route.<br><span style="font-size:0.88rem;color:#94a3b8">Try: New Delhi → Mumbai, or Mumbai → Pune</span></p>'; return; }
+  el.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;margin-bottom:10px;">${list.length} train${list.length>1?'s':''} found</div>` + list.map(t => {
+    const col = TYPE_COLORS[t.type] || '#1a3c5e';
+    const lbl = TYPE_LABELS[t.type] || t.type;
+    const dur = calcDuration(t.dep, t.arr);
+    const estFare = Math.round(t.fare * t.dist);
+    return `
+    <div class="train-card">
+      <div class="train-info">
+        <div class="name">${t.name}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap">
+          <span style="font-size:0.78rem;color:#64748b">#${t.number}</span>
+          <span style="background:${col};color:#fff;font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:20px">${lbl}</span>
+          <span style="font-size:0.75rem;color:#64748b">🗓 ${t.days}</span>
+        </div>
+      </div>
+      <div class="route">
+        <div class="station-block"><div class="time">${t.dep}</div><div class="city">${t.from}</div></div>
+        <div style="flex:1;text-align:center;min-width:60px">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px">${dur}</div>
+          <div style="height:2px;background:var(--border);position:relative">
+            <span style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:0.9rem">🚆</span>
+          </div>
+          <div style="font-size:0.72rem;color:#94a3b8;margin-top:6px">${t.dist} km</div>
+        </div>
+        <div class="station-block"><div class="time">${t.arr}</div><div class="city">${t.to}</div></div>
+      </div>
+      <div class="seats-info">
+        <div class="seats ${t.seats < 100 ? 'low' : ''}">${t.seats}</div>
+        <div class="label">Avail. Seats</div>
+      </div>
+      <div class="fare-info">
+        <div class="fare">₹${estFare.toLocaleString()}</div>
+        <div class="per">est. Sleeper</div>
+        <div style="font-size:0.72rem;color:#94a3b8">₹${t.fare}/km</div>
+      </div>
+      <button class="btn-book" onclick="openBooking(${t.id})">Book Now</button>
+    </div>`;
+  }).join('');
+}
+
+// ─── BOOKING ─────────────────────────────────────────────────
+function openBooking(trainId) {
+  document.getElementById('bTrain').value = trainId;
+  showSection('book');
+}
+
+function bookTicket() {
+  const name    = document.getElementById('bName').value.trim();
+  const email   = document.getElementById('bEmail').value.trim();
+  const phone   = document.getElementById('bPhone').value.trim();
+  const dob     = document.getElementById('bDob').value;
+  const train   = document.getElementById('bTrain');
+  const cls     = document.getElementById('bClass').value;
+  const date    = document.getElementById('bDate').value;
+  const payment = document.getElementById('bPayment').value;
+
+  if (!name || !email || !phone || !dob || !date) {
+    alert('⚠️  Please fill in all required fields.'); return;
+  }
+
+  const trainObj = TRAINS.find(t => t.id == train.value);
+  const trainName = trainObj ? trainObj.name : train.options[train.selectedIndex].text;
+  const pnr       = genPNR();
+  const fare      = FARES[cls];
+  const seat      = cls.startsWith('AC') ? 'A' + Math.floor(Math.random()*4+1) + '-' + String(Math.floor(Math.random()*60+1)).padStart(2,'0')
+                  : cls === 'General'    ? 'G' + Math.floor(Math.random()*3+1) + '-' + String(Math.floor(Math.random()*80+1)).padStart(2,'0')
+                                         : 'S' + Math.floor(Math.random()*8+1) + '-' + String(Math.floor(Math.random()*72+1)).padStart(2,'0');
+
+  SAMPLE_PNRS[pnr] = { name, train: trainName, from: trainObj?.from||'-', to: trainObj?.to||'-', date, seat, cls, fare, status:'Confirmed', payment };
+
+  document.getElementById('ticketSummary').innerHTML = `
+    <div class="row"><span class="k">PNR Number</span>   <span class="v" style="color:var(--accent);font-size:1.05rem">${pnr}</span></div>
+    <div class="row"><span class="k">Passenger</span>     <span class="v">${name}</span></div>
+    <div class="row"><span class="k">Train</span>         <span class="v">${trainName}</span></div>
+    <div class="row"><span class="k">Route</span>         <span class="v">${trainObj?.from||''} → ${trainObj?.to||''}</span></div>
+    <div class="row"><span class="k">Journey Date</span>  <span class="v">${date}</span></div>
+    <div class="row"><span class="k">Seat</span>          <span class="v">${seat} (${cls})</span></div>
+    <div class="row"><span class="k">Payment</span>       <span class="v">${payment}</span></div>
+    <div class="row total"><span class="k">Total Fare</span> <span class="v">₹${fare.toLocaleString()}</span></div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal()  { document.getElementById('modalOverlay').classList.remove('open'); }
+function resetForm()   { document.querySelectorAll('.booking-form input, .booking-form select').forEach(i => i.tagName === 'INPUT' ? i.value = '' : null); }
+
+// ─── PNR STATUS ──────────────────────────────────────────────
+function checkPNR() {
+  const pnr = document.getElementById('pnrInput').value.trim().toUpperCase();
+  const el  = document.getElementById('pnrResult');
+  const d   = SAMPLE_PNRS[pnr];
+  el.style.display = 'block';
+  if (!d) {
+    el.innerHTML = '<div style="padding:20px;color:var(--accent);font-weight:600;">❌ PNR not found. Try: RRS100000001, RRS100000002, RRS100000004, RRS100000008</div>';
+    return;
+  }
+  const badge = d.status === 'Confirmed' ? 'confirmed' : d.status === 'Cancelled' ? 'cancelled' : 'waitlisted';
+  el.innerHTML = `
+    <div class="pnr-result">
+      <div class="pnr-header">
+        <span class="pnr-num">PNR: ${pnr}</span>
+        <span class="badge ${badge}">${d.status}</span>
+      </div>
+      <div class="pnr-body">
+        <div class="pnr-field"><div class="key">Passenger</div><div class="val">${d.name}</div></div>
+        <div class="pnr-field"><div class="key">Train</div><div class="val">${d.train}</div></div>
+        <div class="pnr-field"><div class="key">Route</div><div class="val">${d.from} → ${d.to}</div></div>
+        <div class="pnr-field"><div class="key">Journey Date</div><div class="val">${d.date}</div></div>
+        <div class="pnr-field"><div class="key">Seat</div><div class="val">${d.seat} (${d.cls})</div></div>
+        <div class="pnr-field"><div class="key">Fare</div><div class="val">₹${d.fare.toLocaleString()}</div></div>
+        <div class="pnr-field"><div class="key">Payment</div><div class="val">${d.payment}</div></div>
+      </div>
+    </div>`;
+}
+
+// ─── SCHEDULE TABLE ──────────────────────────────────────────
+function renderSchedule() {
+  document.getElementById('scheduleBody').innerHTML = TRAINS.map(t => {
+    const col = TYPE_COLORS[t.type] || '#1a3c5e';
+    const lbl = TYPE_LABELS[t.type] || t.type;
+    const dur = calcDuration(t.dep, t.arr);
+    return `
+    <tr>
+      <td><strong>${t.number}</strong></td>
+      <td>
+        ${t.name}
+        <span style="background:${col};color:#fff;font-size:0.65rem;font-weight:700;padding:1px 7px;border-radius:20px;margin-left:6px">${lbl}</span>
+      </td>
+      <td>${t.from}</td>
+      <td>${t.to}</td>
+      <td>${t.dep}</td>
+      <td>${t.arr}</td>
+      <td style="font-size:0.82rem;color:var(--muted)">${dur}</td>
+      <td style="font-size:0.82rem">${t.dist} km</td>
+      <td style="color:${t.seats<100?'var(--warning)':'var(--success)'};font-weight:700">${t.seats}</td>
+      <td style="font-size:0.82rem;color:var(--muted)">${t.days}</td>
+    </tr>`
+  }).join('');
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+renderTrains(TRAINS);
+</script>
+</body>
+</html>
